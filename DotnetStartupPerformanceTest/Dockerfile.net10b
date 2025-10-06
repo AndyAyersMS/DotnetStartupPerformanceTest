@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+RUN rm -rf /usr/share/dotnet
+
+RUN wget https://github.com/sharkdp/hyperfine/releases/download/v1.19.0/hyperfine_1.19.0_amd64.deb
+RUN dpkg -i hyperfine_1.19.0_amd64.deb
+
+WORKDIR /src
+COPY . .
+
+RUN wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
+RUN chmod +x dotnet-install.sh
+
+RUN ./dotnet-install.sh -c 8.0 -i /usr/share/dotnet
+RUN ./dotnet-install.sh -c 9.0 -i /usr/share/dotnet
+RUN ./dotnet-install.sh -v 10.0.100-preview.1.25120.13 -i /usr/share/dotnet
+
+RUN dotnet publish -f net10.0 /p:TargetFrameworks=net10.0
+RUN dotnet publish -f net9.0 /p:TargetFrameworks=net9.0
+RUN dotnet publish -f net8.0 /p:TargetFrameworks=net8.0
+ENTRYPOINT ["./doperf.sh"]

@@ -33,13 +33,16 @@ public class ProcessorWrapper
     {
         KillContainer();
 
+        string args=$"run --name {TEST_CONTAINER_NAME} --cap-add PERFMON --cpus=0.5 --rm -p 9000:8080 -v /home/andya/bugs/r120288:/andy {imageName}";
+        Console.WriteLine($"Invoking docker {args}");
+
         var process = Process.Start(new ProcessStartInfo
         {
             FileName = "docker",
-            Arguments = $"run --name {TEST_CONTAINER_NAME} --cpus=0.1 --rm -p 9000:8080 {imageName}",
+            Arguments = args,
             UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
+            RedirectStandardOutput = true
+            // RedirectStandardError = true
         });
 
         if (process == null)
@@ -57,17 +60,25 @@ public class ProcessorWrapper
                 var tokens = args.Data.Split('\t');
                 duration = double.Parse(Regex.Replace(tokens[3], @"[^0-9.]", ""));
                 process.Kill();
-                KillContainer();
             }
+            // if (args.Data?.Contains("ALLDONE") == true)
+            // {
+            //     process.Kill();
+            //     KillContainer();
+            // }
         });
-        process.ErrorDataReceived += callback;
+        // process.ErrorDataReceived += callback;
         process.OutputDataReceived += callback;
-        process.BeginErrorReadLine();
+        // process.BeginErrorReadLine();
         process.BeginOutputReadLine();
 
         _ = InvokeLambdaFunction();
 
-        process.WaitForExit(TimeSpan.FromMinutes(1));
+        TimeSpan timeout = TimeSpan.FromMinutes(10);
+
+        bool exited = process.WaitForExit(timeout);
+
+        if (!exited) { Console.WriteLine($"Process timeout after {timeout}, will be killed"); }
 
         if (duration == null)
             throw new Exception("Failed to find Billed Duration in output\n" + outputBuilder.ToString());
@@ -91,11 +102,11 @@ public class ProcessorWrapper
 
             try
             {
-                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt})****");
+                // Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt})****");
                 using var response = await client.SendAsync(request);
                 if (response.IsSuccessStatusCode)
                 {
-                    Console.WriteLine("**** Successfully invoked Lambda function ****");
+                    // Console.WriteLine("**** Successfully invoked Lambda function ****");
                     return;
                 }
             }

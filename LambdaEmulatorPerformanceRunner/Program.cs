@@ -1,24 +1,24 @@
 ﻿
-string net8ImageName = "lambda-coldstart-issue:net8.0";
-Console.WriteLine("Building image for .NET 8.0");
-ProcessorWrapper.BuildLambdaImage("net8.0", net8ImageName);
+// string net8ImageName = "lambda-coldstart-issue:net8.0";
+// Console.WriteLine("Building image for .NET 8.0");
+// ProcessorWrapper.BuildLambdaImage("net8.0", net8ImageName);
 string net10ImageName = "lambda-coldstart-issue:net10.0";
 Console.WriteLine("Building image for .NET 10.0");
 ProcessorWrapper.BuildLambdaImage("net10.0", net10ImageName);
 
-Console.WriteLine("Running .NET 10 for P90:");
-var p90NET10 = ComputeP80(net10ImageName);
+Console.WriteLine("Running .NET 10 for P80:");
+var p80NET10 = ComputeP80(net10ImageName);
 
-Console.WriteLine("Running .NET 8 for P90:");
-var p90NET8 = ComputeP80(net8ImageName);
+// Console.WriteLine("Running .NET 8 for P80:");
+// var p80NET8 = ComputeP80(net8ImageName);
 
-Console.WriteLine("P80 .NET 10: " + p90NET10);
-Console.WriteLine("P80 .NET  8: " + p90NET8);
+Console.WriteLine("P80 .NET 10: " + p80NET10);
+// Console.WriteLine("P80 .NET  8: " + p80NET8);
 
 static double ComputeP80(string imageName)
 {
     var durations = new List<double>();
-    for(var i = 0; i < 50; i++)
+    for(var i = 0; i < 3; i++)
     {
         Console.WriteLine("\tIteration: " + i);
         var duration = ProcessorWrapper.RunDockerImageUntilBilledDuration(imageName);

@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+RUN wget https://github.com/sharkdp/hyperfine/releases/download/v1.19.0/hyperfine_1.19.0_amd64.deb
+RUN dpkg -i hyperfine_1.19.0_amd64.deb
+
+RUN wget https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+RUN dpkg -i packages-microsoft-prod.deb
+RUN rm packages-microsoft-prod.deb
+
+RUN apt-get update
+RUN apt-get install -y dotnet-sdk-8.0
+
+WORKDIR /src
+COPY . .
+
+RUN dotnet publish -f net10.0 /p:TargetFrameworks=net10.0
+RUN dotnet publish -f net8.0 /p:TargetFrameworks=net8.0
+ENTRYPOINT ["./doperf.sh"]
