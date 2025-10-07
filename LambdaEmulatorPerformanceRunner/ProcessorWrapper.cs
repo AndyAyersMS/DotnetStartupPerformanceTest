@@ -74,7 +74,7 @@ public class ProcessorWrapper
         if (duration == null)
         {
             cancellationTokenSource.Cancel();
-            _hostPort++;
+            // _hostPort++;
             throw new Exception("Failed to find Billed Duration in output\n" + outputBuilder.ToString());
         }
 
@@ -84,7 +84,7 @@ public class ProcessorWrapper
     static async Task InvokeLambdaFunction(CancellationToken cancellationToken)
     {
         int attempt = 1;
-        while(!cancellationToken.IsCancellationRequested)
+        while(!cancellationToken.IsCancellationRequested && (attempt < 3_000))
         {
             var url = $"http://localhost:{_hostPort}/2015-03-31/functions/function/invocations";
             using var client = new HttpClient()
@@ -97,7 +97,7 @@ public class ProcessorWrapper
 
             try
             {
-                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt})****");
+                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt} port {_hostPort})****");
                 using var response = await client.SendAsync(request);
                 if (response.IsSuccessStatusCode)
                 {
@@ -107,6 +107,7 @@ public class ProcessorWrapper
             }
             catch (Exception)
             {
+                // Thread.S
                 attempt++;
             }
         }
