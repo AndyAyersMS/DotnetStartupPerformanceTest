@@ -11,7 +11,7 @@ public class ProcessorWrapper
     public static void BuildLambdaImage(string targetFramework, string imageName)
     {
         var dockerfilePath = LambdaWithEmulatorTestDirectory();
-        
+
         var process = Process.Start(new ProcessStartInfo
         {
             FileName = "docker",
@@ -24,20 +24,24 @@ public class ProcessorWrapper
         string output = process!.StandardOutput.ReadToEnd();
         string error = process!.StandardError.ReadToEnd();
         process?.WaitForExit();
-        
+
         if (process?.ExitCode != 0)
             throw new Exception($"Docker build failed with exit code {process!.ExitCode}:\n{output}\n{error}");
+            
+        Console.WriteLine(output);
     }
 
     static int _hostPort = 9000;
     public static double RunDockerImageUntilBilledDuration(string imageName)
     {
         KillContainer();
+        // _hostPort = 9000;
 
         var process = Process.Start(new ProcessStartInfo
         {
             FileName = "docker",
             Arguments = $"run --name {TEST_CONTAINER_NAME} --cpus=0.1 --rm -p {_hostPort}:8080 {imageName}",
+            // Arguments = $"run --name {TEST_CONTAINER_NAME} -v d:\\bugs\\r120288:/andy --cpus=0.1 --rm -p {_hostPort}:8080 {imageName} -e DOTNET_JitDisasmSummary=1 -e DOTNET_JitStdOutFile=/andy/jit-${imageName}.list",
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true
@@ -97,7 +101,7 @@ public class ProcessorWrapper
 
             try
             {
-                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt})****");
+                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt} port {_hostPort})****");
                 using var response = await client.SendAsync(request);
                 if (response.IsSuccessStatusCode)
                 {
