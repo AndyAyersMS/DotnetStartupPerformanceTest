@@ -5,7 +5,6 @@ if (args.Length > 0)
     iters = Int32.Parse(args[0]);
 }
 
-Console.WriteLine($"Running {iters} iterations");
 
 // string net8ImageName = "lambda-coldstart-issue:net8.0";
 // Console.WriteLine("Building image for .NET 8.0");
@@ -20,11 +19,19 @@ string net10ImageName = "lambda-coldstart-issue:net10.0";
 // ProcessorWrapper.BuildLambdaImage("net10.0", net10ImageName);
 
 string patch = "1.24466.2";
-patch = "1.24423.8";
-patch = "1.24501.8";
-patch = "1.24473.1";
-patch = "1.24477.1";
-patch = "1.24564.8";
+
+if (args.Length > 1)
+{
+    patch = args[1];
+}
+// patch = "1.24423.8";
+// patch = "1.24501.8";
+// patch = "1.24473.1";
+// patch = "1.24477.1";
+// patch = "1.24564.8";
+
+
+Console.WriteLine($"Running {iters} iterations of {patch}");
 
 string patchImageName = $"lambda-coldstart-issue:net10.0-{patch}";
 // Console.WriteLine("Building image for patch 1.24564.8");

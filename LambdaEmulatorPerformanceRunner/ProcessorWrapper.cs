@@ -28,7 +28,7 @@ public class ProcessorWrapper
         if (process?.ExitCode != 0)
             throw new Exception($"Docker build failed with exit code {process!.ExitCode}:\n{output}\n{error}");
             
-        Console.WriteLine(output);
+        Console.WriteLine(output); 
     }
 
     static int _hostPort = 9000;
@@ -71,13 +71,19 @@ public class ProcessorWrapper
         process.BeginOutputReadLine();
 
         CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
-        _ = InvokeLambdaFunction(cancellationTokenSource.Token);
-
-        process.WaitForExit(TimeSpan.FromMinutes(1));
+        cancellationTokenSource.CancelAfter(TimeSpan.FromMinutes(1));
+        try
+        {
+            _ = InvokeLambdaFunction(cancellationTokenSource.Token);
+            process.WaitForExit(TimeSpan.FromMinutes(1));
+        }
+        finally
+        {
+            cancellationTokenSource.Cancel();
+        }
 
         if (duration == null)
         {
-            cancellationTokenSource.Cancel();
             _hostPort++;
             throw new Exception("Failed to find Billed Duration in output\n" + outputBuilder.ToString());
         }
@@ -101,8 +107,8 @@ public class ProcessorWrapper
 
             try
             {
-                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt} port {_hostPort})****");
-                using var response = await client.SendAsync(request);
+                Console.WriteLine($"**** Invoking Lambda function (Attempt {attempt})****");
+                using var response = await client.SendAsync(request, cancellationToken);
                 if (response.IsSuccessStatusCode)
                 {
                     Console.WriteLine("**** Successfully invoked Lambda function ****");

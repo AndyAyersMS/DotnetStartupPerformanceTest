@@ -2,6 +2,7 @@ using Amazon.Lambda.Core;
 using Amazon.Lambda.RuntimeSupport;
 using Amazon.Lambda.Serialization.SystemTextJson;
 using System.Text;
+using System.Runtime.InteropServices;
 
 namespace LambdaWithEmulatorTest;
 
@@ -20,7 +21,7 @@ public class Function
     {
         context.Logger.LogInformation("IsServerGC: {serverGC}", System.Runtime.GCSettings.IsServerGC);
         context.Logger.LogInformation("Function invoked with stream of length: " + stream.Length);
-        context.Logger.LogInformation("Runtime: " + Environment.Version.ToString());
+        context.Logger.LogInformation("Runtime: " + RuntimeInformation.FrameworkDescription);
         var responseStream = new MemoryStream(UTF8Encoding.UTF8.GetBytes("Hello World"));
         return responseStream;
     }
